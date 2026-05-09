@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>پوکر و حکم حرفه‌ای | کارت ربات مخفی</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a3a2a, #031a0e);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #0a2a1a;
+            border-radius: 35px;
+            padding: 20px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+            border: 1px solid #ffd966;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffd966;
+            margin: 0 0 15px 0;
+            font-size: 1.5rem;
+        }
+
+        .cards-area {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .robot-area, .player-area {
+            background: #0a3a2a;
+            border-radius: 20px;
+            padding: 15px;
+            border: 2px solid #ffaa44;
+        }
+
+        .player-title {
+            text-align: center;
+            color: #ffcc66;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            min-height: 130px;
+        }
+
+        .card {
+            width: 75px;
+            height: 105px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card.selected {
+            background: #ffff88;
+            transform: translateY(-8px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+            border: 3px solid #ffaa00;
+        }
+
+        .card.robot-card {
+            cursor: default;
+            background: linear-gradient(145deg, #2a5a3a, #1a3a2a);
+            border: 2px solid #ffaa44;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card.robot-card:hover {
+            transform: none;
+        }
+
+        .card-back {
+            font-size: 2.5rem;
+            color: #ffcc66;
+        }
+
+        .card-value {
+            font-size: 1.8rem;
+        }
+
+        .card-suit {
+            font-size: 2rem;
+        }
+
+        .red {
+            color: #ff3333;
+        }
+
+        .black {
+            color: #222222;
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .score-card {
+            background: #000000aa;
+            padding: 8px 15px;
+            border-radius: 40px;
+            color: #ffdd99;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .score-card span {
+            color: #ffaa44;
+            font-size: 1.3rem;
+            margin-left: 5px;
+        }
+
+        button {
+            background: #2c5a36;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 0 #0f2a12;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #0f2a12;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-status {
+            background: #1e2c1a;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: #ffdd99;
+            font-weight: bold;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .rules-panel {
+            margin-top: 15px;
+            background: #00000077;
+            border-radius: 20px;
+            padding: 10px;
+            font-size: 0.7rem;
+            color: #bbdd99;
+            text-align: center;
+        }
+
+        .rules-panel details {
+            cursor: pointer;
+        }
+
+        .rules-panel summary {
+            color: #ffaa66;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .rules-panel p {
+            margin: 5px 0;
+            text-align: right;
+        }
+
+        @media (max-width: 550px) {
+            .card { width: 55px; height: 80px; }
+            .card-value { font-size: 1.2rem; }
+            .card-suit { font-size: 1.3rem; }
+            .card-back { font-size: 1.5rem; }
+            .player-title { font-size: 0.8rem; }
+            .score-card { font-size: 0.65rem; padding: 4px 8px; }
+            .score-card span { font-size: 1rem; }
+            button { padding: 4px 12px; font-size: 0.7rem; }
+            .game-status { font-size: 0.7rem; padding: 6px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div>
+    <div class="game-container">
+        <h1>🃏 پوکر و حکم حرفه‌ای 🃏</h1>
+        
+        <div class="cards-area">
+            <div class="robot-area">
+                <div class="player-title">🤖 ربات (کارت‌ها مخفی)</div>
+                <div class="cards" id="robotCards"></div>
+            </div>
+            
+            <div class="player-area">
+                <div class="player-title">🎮 شما</div>
+                <div class="cards" id="playerCards"></div>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <div class="score-card">⭐ شما: <span id="playerScore">0</span></div>
+            <div class="score-card">🤖 ربات: <span id="robotScore">0</span></div>
+            <div class="score-card">🎯 دور: <span id="roundNum">1</span> / 5</div>
+            <div class="score-card">🎴 کارت‌های باقی: <span id="cardsLeft">5</span></div>
+        </div>
+        
+        <div class="game-status" id="gameStatus">🎮 انتخاب کنید: پوکر یا حکم؟</div>
+        
+        <div class="info-panel">
+            <button id="pokerBtn" class="mode-btn">♠️ پوکر ♥️</button>
+            <button id="hokmBtn" class="mode-btn">👑 حکم ♦️</button>
+            <button id="resetBtn">🔄 بازی جدید</button>
+        </div>
+        
+        <div class="rules-panel">
+            <details>
+                <summary>📜 قوانین کامل بازی (کلیک کن)</summary>
+                <p>♠️ <strong>پوکر:</strong> ارزش کارت: 2&lt;3&lt;4&lt;5&lt;6&lt;7&lt;8&lt;9&lt;10&lt;J&lt;Q&lt;K&lt;A | در تساوی: ♠ > ♥ > ♦ > ♣</p>
+                <p>👑 <strong>حکم:</strong> برگ برنده = ♦ (خشت) | برگ برنده از همه قوی‌تر است | اگر هر دو برگ برنده داشتند، ارزش بالاتر برنده | اگر هم‌خال باشند، ارزش بالاتر برنده | در غیر این صورت شروع‌کننده برنده است</p>
+                <p>🎯 <strong>نحوه بازی:</strong> هر بازیکن 5 کارت می‌گیرد | در هر دور یک کارت بازی می‌کنید | برنده دور 10 امتیاز می‌گیرد | بعد از 5 دور، امتیازها جمع می‌شود</p>
+                <p>🤖 <strong>ربات:</strong> ربات هوشمند است و بهترین کارتش را بازی می‌کند | کارت‌های ربات تا پایان دور مخفی می‌مانند</p>
+            </details>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // تعریف کارت‌ها
+        const suits = ['♥', '♠', '♦', '♣'];
+        const suitNames = { '♥':'خشت', '♠':'پیک', '♦':'دل', '♣':'گشنیز' };
+        const suitOrder = { '♠':4, '♥':3, '♦':2, '♣':1 };
+        const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        
+        let deck = [];
+        let playerCards = [];
+        let robotCards = [];
+        let playerScore = 0;
+        let robotScore = 0;
+        let currentRound = 1;
+        let gameMode = null;
+        let selectedCardIndex = null;
+        let roundActive = false;
+        let waitingForRobot = false;
+        
+        // عناصر DOM
+        const playerCardsDiv = document.getElementById("playerCards");
+        const robotCardsDiv = document.getElementById("robotCards");
+        const playerScoreSpan = document.getElementById("playerScore");
+        const robotScoreSpan = document.getElementById("robotScore");
+        const roundSpan = document.getElementById("roundNum");
+        const cardsLeftSpan = document.getElementById("cardsLeft");
+        const gameStatusDiv = document.getElementById("gameStatus");
+        const pokerBtn = document.getElementById("pokerBtn");
+        const hokmBtn = document.getElementById("hokmBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        
+        function getCardPoint(value) {
+            const points = { '2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9,'10':10,'J':11,'Q':12,'K':13,'A':14 };
+            return points[value];
+        }
+        
+        function initDeck() {
+            deck = [];
+            for (let suit of suits) {
+                for (let value of values) {
+                    deck.push({ suit, value, point: getCardPoint(value) });
+                }
+            }
+            shuffleDeck();
+        }
+        
+        function shuffleDeck() {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+        
+        function dealCards() {
+            initDeck();
+            playerCards = [];
+            robotCards = [];
+            for (let i = 0; i < 5; i++) {
+                playerCards.push(deck.pop());
+                robotCards.push(deck.pop());
+            }
+            updateCardsLeft();
+            renderCards();
+        }
+        
+        function updateCardsLeft() {
+            cardsLeftSpan.innerText = playerCards.length;
+        }
+        
+        function renderCards() {
+            // کارت‌های بازیکن
+            playerCardsDiv.innerHTML = '';
+            playerCards.forEach((card, idx) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card';
+                if (selectedCardIndex === idx && roundActive) cardDiv.classList.add('selected');
+                cardDiv.innerHTML = `
+                    <div class="card-value ${card.suit === '♥' || card.suit === '♦' ? 'red' : 'black'}">${card.value}</div>
+                    <div class="card-suit ${card.suit === '♥' || card.suit === '♦' ? 'red' : 'black'}">${card.suit}</div>
+                `;
+                if (roundActive && !waitingForRobot && selectedCardIndex === null) {
+                    cardDiv.style.cursor = 'pointer';
+                    cardDiv.onclick = () => selectCard(idx);
+                }
+                playerCardsDiv.appendChild(cardDiv);
+            });
+            
+            // کارت‌های ربات (همیشه پشت و رو)
+            robotCardsDiv.innerHTML = '';
+            for (let i = 0; i < robotCards.length; i++) {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card robot-card';
+                cardDiv.innerHTML = `
+                    <div class="card-back">🃟</div>
+                `;
+                robotCardsDiv.appendChild(cardDiv);
+            }
+        }
+        
+        // نمایش کارت ربات بعد از بازی (برای یک لحظه)
+        function revealRobotCardTemp(card, callback) {
+            robotCardsDiv.innerHTML = '';
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card robot-card';
+            cardDiv.innerHTML = `
+                <div class="card-value ${card.suit === '♥' || card.suit === '♦' ? 'red' : 'black'}">${card.value}</div>
+                <div class="card-suit ${card.suit === '♥' || card.suit === '♦' ? 'red' : 'black'}">${card.suit}</div>
+            `;
+            robotCardsDiv.appendChild(cardDiv);
+            setTimeout(() => {
+                renderCards();
+                if (callback) callback();
+            }, 2000);
+        }
+        
+        function getTrumpSuit() {
+            return '♦';
+        }
+        
+        function compareCards(playerCard, robotCard) {
+            if (gameMode === 'poker') {
+                if (playerCard.point > robotCard.point) return 'player';
+                else if (robotCard.point > playerCard.point) return 'robot';
+                else {
+                    if (suitOrder[playerCard.suit] > suitOrder[robotCard.suit]) return 'player';
+                    else return 'robot';
+                }
+            } else if (gameMode === 'hokm') {
+                const trump = getTrumpSuit();
+                const playerIsTrump = playerCard.suit === trump;
+                const robotIsTrump = robotCard.suit === trump;
+                
+                if (playerIsTrump && !robotIsTrump) return 'player';
+                if (!playerIsTrump && robotIsTrump) return 'robot';
+                if (playerIsTrump && robotIsTrump) {
+                    return playerCard.point > robotCard.point ? 'player' : 'robot';
+                }
+                if (playerCard.suit === robotCard.suit) {
+                    return playerCard.point > robotCard.point ? 'player' : 'robot';
+                } else {
+                    return 'player';
+                }
+            }
+            return 'robot';
+        }
+        
+        function selectCard(idx) {
+            if (!roundActive || waitingForRobot) return;
+            selectedCardIndex = idx;
+            renderCards();
+            waitingForRobot = true;
+            gameStatusDiv.innerHTML = `🎮 کارت ${playerCards[idx].value}${playerCards[idx].suit} را انتخاب کردی. نوبت ربات...`;
+            setTimeout(() => robotPlay(), 800);
+        }
+        
+        function robotPlay() {
+            if (!roundActive) return;
+            
+            let bestIndex = 0;
+            let bestValue = -1;
+            
+            for (let i = 0; i < robotCards.length; i++) {
+                let cardValue = robotCards[i].point;
+                if (gameMode === 'hokm') {
+                    if (robotCards[i].suit === getTrumpSuit()) cardValue += 100;
+                }
+                if (cardValue > bestValue) {
+                    bestValue = cardValue;
+                    bestIndex = i;
+                }
+            }
+            
+            const robotCard = robotCards[bestIndex];
+            const playerCard = playerCards[selectedCardIndex];
+            
+            playerCards.splice(selectedCardIndex, 1);
+            robotCards.splice(bestIndex, 1);
+            
+            let winner = compareCards(playerCard, robotCard);
+            
+            let resultText = '';
+            if (winner === 'player') {
+                playerScore += 10;
+                resultText = `🎉 شما برنده شدید! ${playerCard.value}${playerCard.suit} > ${robotCard.value}${robotCard.suit} | +۱۰ امتیاز`;
+            } else {
+                robotScore += 10;
+                resultText = `😞 ربات برنده شد! ${robotCard.value}${robotCard.suit} > ${playerCard.value}${playerCard.suit} | +۱۰ امتیاز ربات`;
+            }
+            
+            updateScores();
+            gameStatusDiv.innerHTML = resultText;
+            
+            // نمایش کارت ربات برای لحظه
+            revealRobotCardTemp(robotCard, () => {
+                selectedCardIndex = null;
+                updateCardsLeft();
+                
+                if (playerCards.length === 0 || robotCards.length === 0) {
+                    endRound();
+                } else {
+                    roundActive = true;
+                    waitingForRobot = false;
+                    renderCards();
+                    gameStatusDiv.innerHTML = `🎮 دور ${currentRound} - کارت خود را انتخاب کن (${playerCards.length} کارت باقی)`;
+                }
+            });
+        }
+        
+        function updateScores() {
+            playerScoreSpan.innerText = playerScore;
+            robotScoreSpan.innerText = robotScore;
+        }
+        
+        function endRound() {
+            roundActive = false;
+            waitingForRobot = false;
+            
+            if (currentRound < 5) {
+                currentRound++;
+                roundSpan.innerText = currentRound;
+                gameStatusDiv.innerHTML = `🎮 دور ${currentRound} شروع شد!`;
+                startNewGame();
+            } else {
+                finishGame();
+            }
+        }
+        
+        function startNewGame() {
+            dealCards();
+            roundActive = true;
+            waitingForRobot = false;
+            selectedCardIndex = null;
+            renderCards();
+            gameStatusDiv.innerHTML = `🎮 دور ${currentRound} - کارت خود را انتخاب کن (۵ کارت)`;
+        }
+        
+        function finishGame() {
+            roundActive = false;
+            let winnerText = "";
+            if (playerScore > robotScore) {
+                winnerText = "🎉 شما برنده بازی شدید! 🏆";
+            } else if (robotScore > playerScore) {
+                winnerText = "🤖 ربات برنده بازی شد! 💀";
+            } else {
+                winnerText = "🤝 بازی مساوی شد!";
+            }
+            gameStatusDiv.innerHTML = `🏁 بازی تمام شد! ${winnerText} | امتیاز نهایی: شما ${playerScore} - ${robotScore} ربات`;
+            
+            // غیرفعال کردن انتخاب کارت
+            renderCards();
+        }
+        
+        function resetGame() {
+            playerScore = 0;
+            robotScore = 0;
+            currentRound = 1;
+            gameMode = null;
+            roundActive = false;
+            waitingForRobot = false;
+            selectedCardIndex = null;
+            
+            updateScores();
+            roundSpan.innerText = "1";
+            cardsLeftSpan.innerText = "0";
+            gameStatusDiv.innerHTML = "🎮 انتخاب کنید: پوکر یا حکم؟";
+            
+            playerCardsDiv.innerHTML = '<div style="text-align:center;color:#aaa;">کارتی نیست</div>';
+            robotCardsDiv.innerHTML = '<div style="text-align:center;color:#aaa;">کارت‌ها مخفی</div>';
+            
+            pokerBtn.disabled = false;
+            hokmBtn.disabled = false;
+            pokerBtn.style.opacity = "1";
+            hokmBtn.style.opacity = "1";
+        }
+        
+        function startGame(mode) {
+            gameMode = mode;
+            playerScore = 0;
+            robotScore = 0;
+            currentRound = 1;
+            roundActive = true;
+            waitingForRobot = false;
+            selectedCardIndex = null;
+            
+            updateScores();
+            roundSpan.innerText = "1";
+            gameStatusDiv.innerHTML = `🎮 بازی ${mode === 'poker' ? 'پوکر' : 'حکم'} شروع شد! کارت خود را انتخاب کن`;
+            
+            dealCards();
+            
+            pokerBtn.disabled = true;
+            hokmBtn.disabled = true;
+        }
+        
+        pokerBtn.onclick = () => startGame('poker');
+        hokmBtn.onclick = () => startGame('hokm');
+        resetBtn.onclick = resetGame;
+        
+        resetGame();
+    })();
+</script>
+</body>
+</html>
